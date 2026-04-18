@@ -1,0 +1,5 @@
+# No additional Python dependencies required.
+
+# Uses Python standard library (tkinter, subprocess, threading, os).
+
+# Requires Calibre installed with ebook-convert in PATH.
