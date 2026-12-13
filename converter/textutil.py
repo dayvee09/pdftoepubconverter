@@ -40,7 +40,7 @@ HYPHEN_END_RE = re.compile(r"[\wÀ-ÿ][\-\u00ad]$")
 NOTE_MARKER_RE = re.compile(r"^(?:\d{1,3}|[*†‡§#]+)$")
 PDF_CHROME_RE = re.compile(
     r"(?:this\s+pdf\s+version|pdf\s+version\s*:|report\s+errors|"
-    r"click\s+(?:here\s+)?to\s+report|for the work she put into preparing this book for the pdf)",
+    r"click\s+(?:here\s+)?to\s+report)",
     re.IGNORECASE,
 )
 

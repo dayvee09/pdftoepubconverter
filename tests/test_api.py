@@ -21,6 +21,9 @@ def test_index_page():
     response = client.get("/")
     assert response.status_code == 200
     assert "Convert to EPUB" in response.text
+    assert 'href="/"' in response.text
+    assert "Portfolio" in response.text
+    assert response.headers.get("cache-control") == "no-store"
 
 
 def test_inspect_rejects_non_pdf(tmp_path: Path):
@@ -40,7 +43,7 @@ def test_convert_and_download(tmp_path: Path):
         )
     assert inspect.status_code == 200
     payload = inspect.json()
-    assert payload["title"] == "The Silent Ridge"
+    assert payload["title"] == "Sample Book"
     assert payload["page_count"] == 3
 
     with pdf.open("rb") as handle:
@@ -48,7 +51,7 @@ def test_convert_and_download(tmp_path: Path):
             "/api/convert",
             files={"pdf": ("sample.pdf", handle, "application/pdf")},
             data={
-                "title": "The Silent Ridge",
+                "title": "Sample Book",
                 "authors": "A. Writer",
                 "language": "en",
                 "ocr": "false",

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pymupdf
+from PIL import Image, ImageDraw
 
 
 def write_sample_pdf(path: Path) -> Path:
@@ -10,7 +12,7 @@ def write_sample_pdf(path: Path) -> Path:
 
     def add_page(chapter: str | None, lines: list[tuple[float, str]], page_no: int) -> None:
         page = doc.new_page(width=595, height=842)
-        page.insert_text((72, 40), "The Silent Ridge", fontsize=9)
+        page.insert_text((72, 40), "Sample Book", fontsize=9)
         y = 96
         if chapter:
             page.insert_text((72, y), chapter, fontsize=22)
@@ -48,7 +50,28 @@ def write_sample_pdf(path: Path) -> Path:
         ],
         3,
     )
-    doc.set_metadata({"title": "The Silent Ridge", "author": "A. Writer"})
+    doc.set_metadata({"title": "Sample Book", "author": "A. Writer"})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def write_striped_figure_pdf(path: Path) -> Path:
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((72, 90), "The verse is shown below.", fontsize=12)
+    page.insert_text((300, 200), "1 2", fontsize=8)
+    figure = Image.new("RGB", (280, 90), "white")
+    ImageDraw.Draw(figure).rectangle((20, 30, 260, 48), fill=(20, 20, 20))
+    top = 140
+    for row in range(figure.height):
+        strip = figure.crop((0, row, figure.width, row + 1))
+        buffer = io.BytesIO()
+        strip.save(buffer, format="PNG")
+        y0 = top + row * 0.8
+        page.insert_image(pymupdf.Rect(120, y0, 400, y0 + 0.8), stream=buffer.getvalue())
+    page.insert_text((72, 250), "The paragraph continues after the figure.", fontsize=12)
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)
     doc.close()

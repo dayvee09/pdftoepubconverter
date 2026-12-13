@@ -90,8 +90,6 @@ def _image_from_block(block: dict, page_number: int) -> Optional[ImageItem]:
         return None
     width = int(block.get("width") or 0)
     height = int(block.get("height") or 0)
-    if width < 40 or height < 40:
-        return None
     bbox = tuple(block.get("bbox") or (0, 0, 0, 0))
     ext = (block.get("ext") or "png").lower()
     if ext == "jpeg":
@@ -104,6 +102,78 @@ def _image_from_block(block: dict, page_number: int) -> Optional[ImageItem]:
         width=width,
         height=height,
     )
+
+
+def _bbox_union(boxes: list[tuple[float, float, float, float]]) -> tuple[float, float, float, float]:
+    return (
+        min(box[0] for box in boxes),
+        min(box[1] for box in boxes),
+        max(box[2] for box in boxes),
+        max(box[3] for box in boxes),
+    )
+
+
+def _strip_belongs(cluster: list[tuple[float, float, float, float]], bbox: tuple[float, float, float, float]) -> bool:
+    union = _bbox_union(cluster)
+    overlap = min(union[2], bbox[2]) - max(union[0], bbox[0])
+    span = min(union[2] - union[0], bbox[2] - bbox[0])
+    if span <= 0 or overlap / span < 0.7:
+        return False
+    gap = bbox[1] - union[3]
+    return -1.0 <= gap <= 2.5
+
+
+def _render_clip(page: pymupdf.Page, bbox: tuple[float, float, float, float], page_number: int) -> ImageItem:
+    pad = 3
+    rect = pymupdf.Rect(bbox[0] - pad, bbox[1] - pad, bbox[2] + pad, bbox[3] + pad) & page.rect
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(2.4, 2.4), clip=rect, alpha=False)
+    return ImageItem(
+        data=pix.tobytes("png"),
+        ext="png",
+        bbox=(float(rect.x0), float(rect.y0), float(rect.x1), float(rect.y1)),
+        page=page_number,
+        width=pix.width,
+        height=pix.height,
+    )
+
+
+def collect_page_images(page: pymupdf.Page, blocks: list[dict], page_number: int) -> list[ImageItem]:
+    """Keep normal figures, and rebuild figures stored as one-pixel image strips."""
+    images: list[ImageItem] = []
+    strips: list[tuple[float, float, float, float]] = []
+    for block in blocks:
+        if block.get("type", 0) != 1:
+            continue
+        image = _image_from_block(block, page_number)
+        if image is None:
+            continue
+        box_w = image.bbox[2] - image.bbox[0]
+        box_h = image.bbox[3] - image.bbox[1]
+        if box_h <= 3 and box_w >= 40:
+            strips.append(image.bbox)
+            continue
+        if image.width >= 40 and image.height >= 40 and box_w >= 40 and box_h >= 40:
+            images.append(image)
+
+    strips.sort(key=lambda box: (box[1], box[0]))
+    clusters: list[list[tuple[float, float, float, float]]] = []
+    for bbox in strips:
+        for cluster in clusters:
+            if _strip_belongs(cluster, bbox):
+                cluster.append(bbox)
+                break
+        else:
+            clusters.append([bbox])
+
+    for cluster in clusters:
+        union = _bbox_union(cluster)
+        if len(cluster) < 8:
+            continue
+        if union[2] - union[0] < 40 or union[3] - union[1] < 40:
+            continue
+        images.append(_render_clip(page, union, page_number))
+    images.sort(key=lambda image: (image.bbox[1], image.bbox[0]))
+    return images
 
 
 def _render_page_image(page: pymupdf.Page) -> ImageItem:
@@ -139,20 +209,19 @@ def extract_page(
         content.used_ocr = True
 
     raw = page.get_text("dict", flags=TEXT_FLAGS, textpage=textpage)
-    for block in raw.get("blocks") or []:
-        kind = block.get("type", 0)
-        if kind == 0:
-            for raw_line in block.get("lines") or []:
-                direction = raw_line.get("dir") or (1, 0)
-                if abs(direction[0]) < 0.7:
-                    continue
-                line = _line_from_dict(raw_line, page_number)
-                if line:
-                    content.lines.append(line)
-        elif kind == 1 and not content.used_ocr:
-            image = _image_from_block(block, page_number)
-            if image:
-                content.images.append(image)
+    blocks = raw.get("blocks") or []
+    for block in blocks:
+        if block.get("type", 0) != 0:
+            continue
+        for raw_line in block.get("lines") or []:
+            direction = raw_line.get("dir") or (1, 0)
+            if abs(direction[0]) < 0.7:
+                continue
+            line = _line_from_dict(raw_line, page_number)
+            if line:
+                content.lines.append(line)
+    if not content.used_ocr:
+        content.images = collect_page_images(page, blocks, page_number)
 
     if content.scanned and not ocr:
         content.images = [_render_page_image(page)]

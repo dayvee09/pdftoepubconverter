@@ -6,7 +6,7 @@ from pathlib import Path
 from converter.inspect import inspect_pdf
 from converter.models import ConvertOptions
 from converter.pipeline import convert_pdf
-from tests.helpers import write_sample_pdf, write_scanned_pdf
+from tests.helpers import write_sample_pdf, write_scanned_pdf, write_striped_figure_pdf
 
 
 def _read_epub(path: Path) -> zipfile.ZipFile:
@@ -21,14 +21,14 @@ def test_sample_pdf_becomes_book_like_epub(tmp_path: Path):
     pdf = write_sample_pdf(tmp_path / "sample.pdf")
     info = inspect_pdf(str(pdf))
     assert info.page_count == 3
-    assert info.title == "The Silent Ridge"
+    assert info.title == "Sample Book"
     assert not info.scanned
 
     epub = tmp_path / "sample.epub"
     convert_pdf(
         str(pdf),
         str(epub),
-        ConvertOptions(title="The Silent Ridge", authors="A. Writer", language="en", ocr=False),
+        ConvertOptions(title="Sample Book", authors="A. Writer", language="en", ocr=False),
     )
 
     with _read_epub(epub) as archive:
@@ -40,7 +40,7 @@ def test_sample_pdf_becomes_book_like_epub(tmp_path: Path):
         assert "OEBPS/images/cover.jpg" in names
 
         opf = archive.read("OEBPS/content.opf").decode()
-        assert "The Silent Ridge" in opf
+        assert "Sample Book" in opf
         assert "A. Writer" in opf
         assert "<dc:language>en</dc:language>" in opf
 
@@ -53,7 +53,7 @@ def test_sample_pdf_becomes_book_like_epub(tmp_path: Path):
         chapter_one = archive.read(chapters[0]).decode()
         assert "example care" in chapter_one
         assert "exam-" not in chapter_one
-        assert "The Silent Ridge" not in chapter_one
+        assert "Sample Book" not in chapter_one
         assert "<h1>Chapter 1</h1>" in chapter_one
         assert 'class="first"' in chapter_one
         assert "A second paragraph starts after a pause." in chapter_one
@@ -72,7 +72,7 @@ def test_superscript_footnote_markers_are_removed(tmp_path: Path):
     page.insert_htmlbox(
         pymupdf.Rect(72, 72, 520, 220),
         "<p>They stood down at Angel Fields.<sup>12</sup> Litvan looked worried.</p>"
-        "<p>This is a revolution!<sup>13</sup> The crowd began to thin out in 1956.</p>",
+        "<p>This is a revolution!<sup>13</sup> The crowd began to thin out in 1962.</p>",
     )
     doc.save(pdf)
     doc.close()
@@ -91,7 +91,7 @@ def test_superscript_footnote_markers_are_removed(tmp_path: Path):
         assert "Fields.12" not in html
         assert "revolution! 13" not in html
         assert "revolution!13" not in html
-        assert "1956" in html
+        assert "1962" in html
 
 
 def test_scanned_pdf_ocr_recovers_text(tmp_path: Path):
@@ -109,3 +109,22 @@ def test_scanned_pdf_ocr_recovers_text(tmp_path: Path):
         chapter = next(name for name in archive.namelist() if "chapter-" in name)
         html = archive.read(chapter).decode()
         assert "scanned page still carries a full sentence" in html.lower()
+
+
+def test_sliced_figure_is_rebuilt_into_the_epub(tmp_path: Path):
+    pdf = write_striped_figure_pdf(tmp_path / "strips.pdf")
+    epub = tmp_path / "strips.epub"
+    convert_pdf(str(pdf), str(epub), ConvertOptions(title="Strips", language="en", ocr=False))
+    with _read_epub(epub) as archive:
+        images = [name for name in archive.namelist() if name.startswith("OEBPS/images/image-")]
+        assert images
+        html = " ".join(
+            archive.read(name).decode()
+            for name in archive.namelist()
+            if name.startswith("OEBPS/text/chapter-")
+        )
+        assert "The verse is shown below." in html
+        assert "The paragraph continues after the figure." in html
+        assert "<img " in html
+        assert ">1 2<" not in html
+        assert "<p>1 2</p>" not in html

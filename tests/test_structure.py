@@ -39,7 +39,7 @@ def test_running_headers_and_page_numbers_are_detected():
     for number in range(1, 5):
         page = PageContent(number=number, width=595, height=842)
         page.lines = [
-            _line("The Silent Ridge", 30, 42, number),
+            _line("Sample Book", 30, 42, number),
             _line("Body text on the page.", 120, 136, number),
             _line(str(number), 800, 812, number),
         ]
@@ -60,10 +60,10 @@ def test_pdf_edition_chrome_and_tight_headers_are_removed():
         page = PageContent(number=number, width=442, height=663)
         page.lines = [
             _line(str(number), 56.7, 67.7, number),
-            _line("One Nation’s Nightmare: Hungary 1956", 56.9, 67.9, number),
+            _line("A History of the Northern Pass", 56.9, 67.9, number),
             _line("Body text continues across the printed page.", 78.7, 88.7, number),
             _line("A second body line keeps the paragraph going.", 93.7, 103.7, number),
-            _line("This PDF version: © Parforce UK Ltd 2001", 596.5, 603.3, number),
+            _line("This PDF version: sample edition", 596.5, 603.3, number),
             _line("Report", 605.9, 614.1, number),
             _line("errors", 613.0, 621.3, number),
         ]

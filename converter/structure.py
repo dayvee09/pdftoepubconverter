@@ -120,12 +120,23 @@ def detect_two_columns(page: PageContent) -> bool:
     return len(left) >= 4 and len(right) >= 4
 
 
+def _inline_note_number(line: Line, page: PageContent, size: float) -> bool:
+    tokens = line.text.split()
+    if not tokens or any(not token.isdigit() or len(token) > 3 for token in tokens):
+        return False
+    if size and line.size > size * 0.75:
+        return False
+    return page.height * 0.10 < line.y0 < page.height * 0.88
+
+
 def ordered_lines(page: PageContent, running: set[str], size: float | None = None) -> list[Line]:
-    top, bottom = content_bounds(page, size or body_size([page]))
+    body = size or body_size([page])
+    top, bottom = content_bounds(page, body)
     lines = [
         line
         for line in page.lines
         if not is_running_line(line, page, running, top, bottom)
+        and not _inline_note_number(line, page, body)
     ]
     if not detect_two_columns(page):
         return sorted(lines, key=lambda line: (round(line.y0, 1), line.x0))

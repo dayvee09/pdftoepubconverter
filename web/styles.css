@@ -74,15 +74,71 @@ body {
 .topbar {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 1rem;
   padding: 1.25rem 0 0.5rem;
 }
 
 .brand {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.15rem;
   font-family: var(--font-display);
   font-size: 1.6rem;
   color: var(--ice);
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 6;
+}
+
+a.brand:hover,
+a.brand:focus-visible,
+.back-link:hover,
+.back-link:focus-visible {
+  color: var(--accent-hot);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--ice);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 6;
+}
+
+.back-link__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+}
+
+.back-link__arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.back-link__label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .brand-note,
@@ -246,9 +302,34 @@ select,
 }
 
 .toggle input {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin-top: 0.2rem;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0.15rem 0 0;
+  border: 1.5px solid rgba(197, 221, 208, 0.72);
+  border-radius: 0.28rem;
+  background-color: #0d1411;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.82rem;
+  cursor: pointer;
+}
+
+.toggle input:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.2 6.4 11.3 12.8 4.4' fill='none' stroke='%231a1208' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.toggle input:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.toggle input:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .toggle small,
