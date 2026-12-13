@@ -1,0 +1,147 @@
+@namespace epub "http://www.idpf.org/2007/ops";
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  font-size: 1em;
+  line-height: 1.55;
+  color: #1b1b1b;
+  widows: 2;
+  orphans: 2;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  adobe-hyphenate: auto;
+}
+
+h1, h2, h3 {
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 600;
+  line-height: 1.25;
+  page-break-after: avoid;
+  break-after: avoid;
+  hyphens: none;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.7em;
+  margin: 2.4em 0 1.4em;
+  page-break-before: always;
+  break-before: page;
+}
+
+h2 {
+  font-size: 1.28em;
+  margin: 1.8em 0 0.9em;
+  text-align: left;
+}
+
+h3 {
+  font-size: 1.1em;
+  margin: 1.4em 0 0.7em;
+  text-align: left;
+}
+
+p {
+  margin: 0;
+  padding: 0;
+  text-align: justify;
+  text-indent: 1.35em;
+}
+
+h1 + p,
+h2 + p,
+h3 + p,
+p.first,
+.noindent,
+blockquote p,
+li p,
+.caption,
+.scene + p {
+  text-indent: 0;
+}
+
+blockquote {
+  margin: 1em 1.6em;
+  font-style: italic;
+}
+
+blockquote p {
+  text-align: left;
+}
+
+ul, ol {
+  margin: 0.8em 0 0.8em 1.4em;
+  padding: 0;
+}
+
+li {
+  margin: 0.2em 0;
+  text-align: left;
+}
+
+.scene {
+  margin: 1.4em 0;
+  text-align: center;
+  text-indent: 0;
+  letter-spacing: 0.35em;
+}
+
+figure {
+  margin: 1.2em 0;
+  padding: 0;
+  page-break-inside: avoid;
+  text-align: center;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin-top: 0.45em;
+  font-size: 0.88em;
+  font-style: italic;
+  text-align: center;
+  text-indent: 0;
+}
+
+.cover {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.cover img {
+  width: 100%;
+  height: auto;
+}
+
+.title-page {
+  margin-top: 28%;
+  text-align: center;
+}
+
+.title-page h1 {
+  page-break-before: auto;
+  break-before: auto;
+  font-size: 2em;
+  margin-bottom: 0.6em;
+}
+
+.title-page .authors,
+.title-page .publisher,
+.title-page .series {
+  text-indent: 0;
+  text-align: center;
+  margin-top: 0.6em;
+}
+
+.title-page .series {
+  font-style: italic;
+}

@@ -1,42 +1,46 @@
-# PDF to EPUB Converter for Kindle Paperwhite
+# PDF to EPUB Converter
 
-A simple Python GUI application that converts text-selectable PDF books to EPUB format optimized for Kindle Paperwhite 10. Uses Calibre's `ebook-convert` CLI, which automatically detects and removes repeated headers and footers. Supports book cover image and full metadata embedding for direct Kindle upload.
+Browser app that turns a PDF book into a reflowable EPUB. The converter rebuilds chapters, paragraphs, a table of contents, and book typography instead of copying PDF line breaks.
 
-## Quick Start
+## Quick start
 
-1. Ensure **Calibre** is installed and `ebook-convert` is in your PATH.
-2. Run the app:
-   ```
-   python main.py
-   ```
-3. Select your PDF file.
-4. Optionally select a cover image (JPG/PNG recommended: ~1560x2400px).
-5. Enter book metadata (title, authors as comma-separated, etc.).
-6. Specify output EPUB path.
-7. Click **Convert** and monitor the log.
+From this folder:
 
-The resulting EPUB includes TOC, embedded metadata, and is Kindle-ready.
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m uvicorn app:app --host 0.0.0.0 --port 8090
+```
 
-## Features
+Open [http://localhost:8090/](http://localhost:8090/).
 
-- Intuitive Tkinter GUI
-- Real-time conversion log and progress indicator
-- Validates inputs and Calibre availability
-- Handles large files asynchronously (no GUI freeze)
-- No Python dependencies beyond standard library
+Command-line conversion:
 
-## Screenshots / Design
+```bash
+.venv/bin/python -m converter book.pdf -o book.epub --title "Book title"
+```
 
-See [`plans/process.md`](plans/process.md) for GUI mockup, Mermaid flowcharts, and detailed architecture.
+## What the EPUB includes
 
-## Troubleshooting
+- Cover page, title page, and EPUB 3 navigation plus NCX
+- One XHTML file per chapter
+- Paragraphs with first-line indent, chapter openers, and book CSS
+- Metadata: title, authors, language, publisher, series
+- Embedded images and captions when the PDF contains figures
+- Optional cover upload; otherwise the first PDF page is used
 
-- **ebook-convert not found**: Add Calibre to PATH or reinstall.
-- **Conversion errors**: Check log for Calibre output; ensure PDF is text-based.
-- **Cover issues**: Use standard image formats; Calibre auto-optimizes.
+## Scanned PDFs
 
-## Customization
+If pages have no selectable text, enable OCR. This needs Tesseract:
 
-Edit [`main.py`](main.py) to add options like `--pdf-page-numbers`, `--dehyphenate`.
+```bash
+sudo apt-get install tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra
+```
 
-Built following best practices from [`plans/process.md`](plans/process.md).
+On Windows, install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and add it to `PATH`.
+
+## Tests
+
+```bash
+.venv/bin/pytest
+```
